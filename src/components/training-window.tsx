@@ -1,11 +1,11 @@
-import { Word } from "@/types/types"
+import { Word } from '@/types/types';
 
 interface TrainingWindowProps {
-    engUkr: boolean
-    currentWord: Word
-    timeLeft: number
-    isTranslationVisible: boolean
-    setIsTranslationVisible: (value: boolean) => void
+  engUkr: boolean;
+  currentWord: Word;
+  timeLeft: number;
+  isTranslationVisible: boolean;
+  setIsTranslationVisible: (value: boolean) => void;
 }
 
 const TrainingWindow = ({
@@ -47,18 +47,19 @@ const TrainingWindow = ({
       </div>
 
       {currentWord.it && (
-        <p className="absolute right-5 top-5 rounded-xl border border-red-500 px-4 py-2 text-2xl font-semibold text-red-600">
+        <p className="absolute right-3 top-3 rounded-lg border border-red-500 px-2 py-1 text-sm font-semibold text-red-600 md:right-5 md:top-5 md:px-3 md:py-1.5 md:text-xl xl:right-5 xl:top-5 xl:rounded-xl xl:px-4 xl:py-2 xl:text-2xl">
           IT
         </p>
       )}
 
       {currentWord.learned && (
-        <p className="absolute left-5 top-5 rounded-xl border border-yellow-600 px-4 py-2 text-2xl font-semibold text-yellow-600">
+        <p className="absolute left-3 top-3 rounded-lg border border-yellow-600 px-2 py-1 text-sm font-semibold text-yellow-600 md:left-5 md:top-5 md:px-3 md:py-1.5 md:text-xl xl:left-5 xl:top-5 xl:rounded-xl xl:px-4 xl:py-2 xl:text-2xl">
           LEARNED
         </p>
       )}
+
       {currentWord.irregularVerb && (
-        <p className="absolute left-1/2 translate-x-[-50%] top-5 rounded-xl border border-green-600 px-4 py-2 text-2xl font-semibold text-green-600">
+        <p className="absolute left-1/2 top-3 translate-x-[-50%] rounded-lg border border-green-600 px-2 py-1 text-sm font-semibold text-green-600 md:top-5 md:px-3 md:py-1.5 md:text-xl xl:top-5 xl:rounded-xl xl:px-4 xl:py-2 xl:text-2xl">
           IRRVERB
         </p>
       )}
@@ -66,4 +67,4 @@ const TrainingWindow = ({
   );
 };
 
-export default TrainingWindow
+export default TrainingWindow;

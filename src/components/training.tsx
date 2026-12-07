@@ -2,7 +2,7 @@
 
 import { getFilteredWords, shuffleWords } from '@/lib/api/helpers/helpers';
 import { ApiError, getWords, updateWord } from '@/lib/api/words';
-import { TLearnedFilter, Word } from '@/types/types';
+import { TItFilter, TLearnedFilter, TVerbFilter, Word } from '@/types/types';
 import { useEffect, useState } from 'react';
 import NoWordsYet from './no-words-yet';
 import NoWordsFilter from './no-words-filter';
@@ -24,8 +24,8 @@ export default function TrainingPage() {
   const [isLoaded, setIsLoaded] = useState(false);
 
   const [learnedFilter, setLearnedFilter] = useState<TLearnedFilter>('all');
-  const [filterIt, setFilterIt] = useState(false);
-  const [filterVerb, setFilterVerb] = useState(false);
+const [itFilter, setItFilter] = useState<TItFilter>('all');
+const [verbFilter, setVerbFilter] = useState<TVerbFilter>('all');
   const [isSessionCompleted, setIsSessionCompleted] = useState(false);
 
   useEffect(() => {
@@ -35,9 +35,9 @@ export default function TrainingPage() {
 
         setWords(data);
 
-        const initialSession = shuffleWords(
-          getFilteredWords(data, 'all', false, false)
-        );
+      const initialSession = shuffleWords(
+        getFilteredWords(data, 'all', 'all', 'all')
+      );
 
         setSessionWordIds(initialSession.map((word) => word.id));
       } catch (error) {
@@ -58,35 +58,35 @@ export default function TrainingPage() {
 
   const currentWord = words.find((word) => word.id === currentWordId);
 
-  const filteredWords = getFilteredWords(
+const filteredWords = getFilteredWords(
+  words,
+  learnedFilter,
+  itFilter,
+  verbFilter
+);
+
+const startNewSession = (
+  nextLearnedFilter: TLearnedFilter,
+  nextItFilter: TItFilter,
+  nextVerbFilter: TVerbFilter
+) => {
+  const matchingWords = getFilteredWords(
     words,
-    learnedFilter,
-    filterIt,
-    filterVerb
+    nextLearnedFilter,
+    nextItFilter,
+    nextVerbFilter
   );
 
-  const startNewSession = (
-    nextLearnedFilter: TLearnedFilter,
-    nextFilterIt: boolean,
-    nextFilterVerb: boolean
-  ) => {
-    const matchingWords = getFilteredWords(
-      words,
-      nextLearnedFilter,
-      nextFilterIt,
-      nextFilterVerb
-    );
+  const shuffledWords = shuffleWords(matchingWords);
 
-    const shuffledWords = shuffleWords(matchingWords);
-
-    setSessionWordIds(shuffledWords.map((word) => word.id));
-    setSessionIndex(0);
-    setHistory([0]);
-    setIsSessionCompleted(false);
-    setHistoryPosition(0);
-    setIsTranslationVisible(false);
-    setTimeLeft(15);
-  };
+  setSessionWordIds(shuffledWords.map((word) => word.id));
+  setSessionIndex(0);
+  setHistory([0]);
+  setIsSessionCompleted(false);
+  setHistoryPosition(0);
+  setIsTranslationVisible(false);
+  setTimeLeft(15);
+};
 
   useEffect(() => {
     if (!currentWord) return;
@@ -184,19 +184,20 @@ export default function TrainingPage() {
     }
   };
 
-  const handleLearnedFilterChange = (nextFilter: TLearnedFilter) => {
-    setLearnedFilter(nextFilter);
-    startNewSession(nextFilter, filterIt, filterVerb);
-  };
+const handleLearnedFilterChange = (nextFilter: TLearnedFilter) => {
+  setLearnedFilter(nextFilter);
+  startNewSession(nextFilter, itFilter, verbFilter);
+};
 
-  const handleItFilterChange = (nextFilterIt: boolean) => {
-    setFilterIt(nextFilterIt);
-    startNewSession(learnedFilter, nextFilterIt, filterVerb);
-  };
-  const handleVerbFilterChange = (nextFilterVerb: boolean) => {
-    setFilterVerb(nextFilterVerb);
-    startNewSession(learnedFilter, filterIt, nextFilterVerb);
-  };
+const handleItFilterChange = (nextFilter: TItFilter) => {
+  setItFilter(nextFilter);
+  startNewSession(learnedFilter, nextFilter, verbFilter);
+};
+
+const handleVerbFilterChange = (nextFilter: TVerbFilter) => {
+  setVerbFilter(nextFilter);
+  startNewSession(learnedFilter, itFilter, nextFilter);
+};
 
   if (!isLoaded) {
     return <IsLoaded />;
@@ -215,9 +216,9 @@ export default function TrainingPage() {
       <TrainingFilters
         learnedFilter={learnedFilter}
         onLearnedFilterChange={handleLearnedFilterChange}
-        filterIt={filterIt}
+        itFilter={itFilter}
         onItFilterChange={handleItFilterChange}
-        filterVerb={filterVerb}
+        verbFilter={verbFilter}
         onVerbFilterChange={handleVerbFilterChange}
         filteredWordsCount={filteredWords.length}
         engUkr={engUkr}
@@ -306,7 +307,7 @@ export default function TrainingPage() {
             <button
               type="button"
               onClick={() =>
-                startNewSession(learnedFilter, filterIt, filterVerb)
+                startNewSession(learnedFilter, itFilter, verbFilter)
               }
               className="mt-3 cursor-pointer rounded-lg bg-blue-600 px-5 py-2.5 text-lg font-medium text-white transition hover:bg-blue-700"
             >

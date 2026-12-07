@@ -12,7 +12,13 @@ import {
   getWords,
   updateWord,
 } from '@/lib/api/words';
-import { TDatePeriod, TLearnedFilter, Word } from '@/types/types';
+import {
+  TDatePeriod,
+  TItFilter,
+  TLearnedFilter,
+  TVerbFilter,
+  Word,
+} from '@/types/types';
 import { useEffect, useState } from 'react';
 import toast, { Toaster } from 'react-hot-toast';
 
@@ -20,8 +26,8 @@ function Dictionary() {
   const [query, setQuery] = useState('');
   const [editingWord, setEditingWord] = useState<Word | null>(null);
   const [learnedFilter, setLearnedFilter] = useState<TLearnedFilter>('all');
-  const [filterIt, setFilterIt] = useState(false);
-  const [filterVerb, setFilterVerb] = useState(false);
+const [itFilter, setItFilter] = useState<TItFilter>('all');
+const [verbFilter, setVerbFilter] = useState<TVerbFilter>('all');
   const [words, setWords] = useState<Word[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [dateFrom, setDateFrom] = useState('');
@@ -52,13 +58,13 @@ function Dictionary() {
     setLearnedFilter(value);
   };
 
-  const handleItFilterChange = (value: boolean) => {
-    setFilterIt(value);
-  };
+const handleItFilterChange = (value: TItFilter) => {
+  setItFilter(value);
+};
 
-  const handleVerbFilterChange = (value: boolean) => {
-    setFilterVerb(value);
-  };
+const handleVerbFilterChange = (value: TVerbFilter) => {
+  setVerbFilter(value);
+};
   const handleEditWord = async (
     id: number,
     updatedWord: Pick<Word, 'word' | 'translation'>
@@ -219,8 +225,15 @@ function Dictionary() {
       (learnedFilter === 'learned' && word.learned) ||
       (learnedFilter === 'notLearned' && !word.learned);
 
-    const matchesIt = !filterIt || word.it;
-    const matchesIrregularVerb = !filterVerb || word.irregularVerb;
+const matchesIt =
+  itFilter === 'all' ||
+  (itFilter === 'it' && word.it) ||
+  (itFilter === 'notIt' && !word.it);
+
+const matchesIrregularVerb =
+  verbFilter === 'all' ||
+  (verbFilter === 'verb' && word.irregularVerb) ||
+  (verbFilter === 'notVerb' && !word.irregularVerb);
 
     return (
       matchesWord &&
@@ -284,9 +297,9 @@ function Dictionary() {
         <WordFilters
           learnedFilter={learnedFilter}
           onLearnedFilterChange={handleLearnedFilterChange}
-          filterIt={filterIt}
+          itFilter={itFilter}
           onItFilterChange={handleItFilterChange}
-          filterVerb={filterVerb}
+          verbFilter={verbFilter}
           onVerbFilterChange={handleVerbFilterChange}
           from={dateFrom}
           to={dateTo}

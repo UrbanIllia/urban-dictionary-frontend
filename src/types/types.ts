@@ -41,3 +41,18 @@ export const periods = [
   { value: 'month', label: '1 month' },
   { value: 'all', label: 'All time' },
 ] as const;
+
+export type TItFilter = 'all' | 'it' | 'notIt';
+export type TVerbFilter = 'all' | 'verb' | 'notVerb';
+
+export const IT_OPTIONS: { value: TItFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'it', label: 'IT' },
+  { value: 'notIt', label: 'Not IT' },
+];
+
+export const VERB_OPTIONS: { value: TVerbFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'verb', label: 'IrrVerb' },
+  { value: 'notVerb', label: 'Not IrrVerb' },
+];
